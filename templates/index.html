@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Keto Recipe Page Generator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 80ch; margin: 2rem auto; padding: 0 1rem; }
+    fieldset { margin-bottom: 1.25rem; }
+    input[type=file] { display:block; margin: .35rem 0 1rem; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+    .btn { display: inline-block; padding: .6rem 1rem; background: #222; color: #fff; text-decoration: none; border-radius: 6px; }
+    .btn:disabled { opacity:.6 }
+    .note { color:#555; font-size:.9rem }
+    .ok { color: #0a7a2f; }
+    .err { color: #a31515; }
+    code { background: #f6f6f6; padding: .1rem .3rem; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <h1>Keto Recipe Page Generator</h1>
+  <p>Upload your <strong>master template</strong>, <strong>recipe PDFs</strong>, <strong>mix Nutrition Facts panels</strong> (PDF/JPG/PNG), and <strong>recipe images</strong>. We'll build Netlify-ready pages.</p>
+
+  {% if message %}<p class="{{ 'ok' if success else 'err' }}">{{ message }}</p>{% endif %}
+
+  <form action="/generate" method="post" enctype="multipart/form-data">
+    <fieldset>
+      <legend>Assets</legend>
+      <label>Master template (HTML): <input type="file" name="template" accept=".html,.htm" required></label>
+      <label>Recipe PDFs (one or many): <input type="file" name="recipes" accept=".pdf" multiple required></label>
+      <label>Recipe images (match filenames to PDFs by stem): <input type="file" name="images" accept=".jpg,.jpeg,.png,.webp" multiple required></label>
+      <label>Mix Nutrition Facts panels (PDF or image): <input type="file" name="mix_panels" accept=".pdf,.png,.jpg,.jpeg,.webp" multiple required></label>
+    </fieldset>
+
+    <fieldset class="row">
+      <div>
+        <label>Units display:
+          <select name="units">
+            <option value="us" selected>US (cups/tbsp)</option>
+            <option value="metric">Metric (grams)</option>
+          </select>
+        </label>
+      </div>
+      <div>
+        <label>Site base URL (for canonicals): <input type="url" name="site_base_url" placeholder="https://your-site.netlify.app"></label>
+      </div>
+    </fieldset>
+
+    <fieldset class="row">
+      <div>
+        <label><input type="checkbox" name="emit_jsonld" checked> Emit JSON-LD</label>
+      </div>
+      <div>
+        <label>USDA API key (optional): <input type="text" name="usda_key" placeholder="FDC API key"></label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Overrides (optional)</legend>
+      <p class="note">You can upload YAML files to guide conversions and nutrition when needed.</p>
+      <label>ingredient_overrides.yml <input type="file" name="ingredient_overrides" accept=".yml,.yaml"></label>
+      <label>density_overrides.yml <input type="file" name="density_overrides" accept=".yml,.yaml"></label>
+      <label>mix_map.yml <input type="file" name="mix_map" accept=".yml,.yaml"></label>
+    </fieldset>
+
+    <button class="btn" type="submit">Generate</button>
+  </form>
+
+  {% if download_url %}
+    <hr>
+    <h2>Done</h2>
+    <p><a class="btn" href="{{ download_url }}">Download dist.zip</a></p>
+  {% endif %}
+</body>
+</html>
